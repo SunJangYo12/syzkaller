@@ -1,0 +1,113 @@
+name: Build syzbot Linux 4.17.0-rc3
+
+on:
+  push:
+    branches: [jin-compile-kernel]
+  pull_request:
+    branches: [jin-compile-kernel]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build kernel di ubuntu:18.04
+        run: |
+          mkdir -p out
+
+          docker run --rm \
+            -v "$PWD:/work" \
+            -w /work \
+            ubuntu:18.04 bash -euxc '
+
+              apt-get update
+
+              DEBIAN_FRONTEND=noninteractive apt-get install -y \
+                build-essential \
+                gcc-7 g++-7 gcc-7-plugin-dev \
+                bc bison flex \
+                libssl-dev libelf-dev \
+                libncurses5-dev \
+                xz-utils \
+                dwarves \
+                rsync git fakeroot dpkg-dev \
+                python3 perl kmod cpio \
+                wget curl jq \
+                ca-certificates
+
+              update-alternatives --install \
+                /usr/bin/gcc gcc /usr/bin/gcc-7 100 \
+                --slave /usr/bin/g++ g++ /usr/bin/g++-7
+
+              gcc --version
+
+              # Clone source repository
+              git clone \
+                https://git.kernel.org/pub/scm/linux/kernel/git/davem/net-next.git \
+                linux-syzbot
+
+              cd linux-syzbot
+
+              # Exact commit from syzbot crash report
+              git checkout 575b65bc5bff37ec502d5eab9fc91d0a8d5ec40e
+
+              echo "Kernel commit:"
+              git rev-parse HEAD
+
+              # Download original syzbot config
+              wget -O .config \
+                "https://syzkaller.appspot.com/text?tag=KernelConfig&x=17b5ce8c97c53ca7"
+
+              cp .config syzbot.config
+
+              echo "Original config:"
+              grep -E \
+                "CONFIG_(X86_64|KASAN|KCOV|KCOV_ENABLE_COMPARISONS|DEBUG_INFO|FRAME_POINTER|TUN|TAP|VIRTIO_NET)=" \
+                .config
+
+              # Resolve Kconfig dependencies without manually
+              # enabling or disabling additional options.
+              make olddefconfig
+
+              # Record any changes introduced by olddefconfig
+              scripts/diffconfig syzbot.config .config \
+                > ../out/config.diff || true
+
+              cp .config ../out/.config
+              cp syzbot.config ../out/syzbot.config
+
+              # Build kernel and modules
+              make -j2
+
+              # Collect artifacts
+              cp arch/x86/boot/bzImage ../out/
+              cp vmlinux ../out/
+
+              git rev-parse HEAD > ../out/kernel-commit.txt
+
+              echo "Build completed."
+            '
+
+      - name: Compress vmlinux
+        run: |
+          sudo chown -R "$USER" out
+          xz -T0 -9 out/vmlinux
+
+      - name: Create GitHub Release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: syzbot-7b8aef8b
+          name: syzbot Linux 4.17.0-rc3
+          files: |
+            out/bzImage
+            out/vmlinux.xz
+            out/.config
+            out/syzbot.config
+            out/config.diff
+            out/kernel-commit.txt
