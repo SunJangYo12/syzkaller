@@ -60,24 +60,50 @@ jobs:
               git rev-parse HEAD
 
               # Download original syzbot config
-              wget -O .config \
-                "https://syzkaller.appspot.com/text?tag=KernelConfig&x=17b5ce8c97c53ca7"
+              #wget -O .config \
+              #  "https://syzkaller.appspot.com/text?tag=KernelConfig&x=17b5ce8c97c53ca7"
 
-              scripts/config --enable PRINTK
-              scripts/config --enable PRINTK_TIME
-              scripts/config --enable EARLY_PRINTK
-              scripts/config --enable TTY
-              scripts/config --enable SERIAL_8250
-              scripts/config --enable SERIAL_8250_CONSOLE
-              scripts/config --enable SERIAL_CORE_CONSOLE
-              scripts/config --enable MAGIC_SYSRQ
-              scripts/config --enable BUG
-              scripts/config --enable DEBUG_BUGVERBOSE
-              scripts/config --enable STACKTRACE
-              scripts/config --enable DEBUG_STACKOVERFLOW
+              make defconfig
+
+              # Mengurangi overhead dan kompleksitas
+              ./scripts/config --disable SMP
+              ./scripts/config --disable MODULES
+
+              # Networking
+              ./scripts/config --enable TUN
+              ./scripts/config --enable NET
+              ./scripts/config --enable INET
+              ./scripts/config --enable IPV6
+              ./scripts/config --enable UNIX
+
+              ./scripts/config --enable SOFTLOCKUP_DETECTOR
+              ./scripts/config --enable LOCKUP_DETECTOR
+
+              # XFRM: target bug
+              ./scripts/config --enable XFRM
+              ./scripts/config --enable XFRM_USER
+
+              # Netfilter: opsional untuk eksperimen lanjutan
+              ./scripts/config --enable NETFILTER
+              ./scripts/config --enable NETFILTER_NETLINK
+              ./scripts/config --enable NETFILTER_ADVANCED
+
+              # Initramfs
               ./scripts/config --enable BLK_DEV_INITRD
-              ./scripts/config --set-str CONFIG_CMDLINE \
-                "console=ttyS0 nr_cpus=1 panic=-1"
+
+              # Console dan crash debugging
+              ./scripts/config --enable PRINTK
+              ./scripts/config --enable SERIAL_8250
+              ./scripts/config --enable SERIAL_8250_CONSOLE
+              #./scripts/config --enable DEBUG_KERNEL
+              #./scripts/config --enable DEBUG_INFO
+              #./scripts/config --enable FRAME_POINTER
+              ./scripts/config --enable KALLSYMS
+              ./scripts/config --enable KALLSYMS_ALL
+
+              # Deteksi soft lockup
+              ./scripts/config --enable LOCKUP_DETECTOR
+              ./scripts/config --enable SOFTLOCKUP_DETECTOR
 
               # Resolve Kconfig dependencies without manually
               # enabling or disabling additional options.
@@ -87,11 +113,10 @@ jobs:
               make -j4
 
               # Compress artifacts
-              tar czf arch/x86/boot/bzImage.tar.gz arch/x86/boot/bzImage
               tar czf vmlinux.tar.gz vmlinux
 
               # Collect artifacts
-              cp arch/x86/boot/bzImage.tar.gz ../out/
+              cp arch/x86/boot/bzImage ../out/
               cp vmlinux.tar.gz ../out/
 
               git rev-parse HEAD > ../out/kernel-commit.txt
@@ -103,7 +128,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: syzbot-7b8aef8b
-          path: out/bzImage.tar.gz
+          path: out/bzImage
 
 
       #- name: Create GitHub Release
