@@ -74,29 +74,34 @@ jobs:
               # Build kernel and modules
               make -j4
 
+              # Compress artifacts
+              tar czf arch/x86/boot/bzImage.tar.gz arch/x86/boot/bzImage
+              tar czf vmlinux.tar.gz vmlinux
+
               # Collect artifacts
-              cp arch/x86/boot/bzImage ../out/
-              cp vmlinux ../out/
+              cp arch/x86/boot/bzImage.tar.gz ../out/
+              cp vmlinux.tar.gz ../out/
 
               git rev-parse HEAD > ../out/kernel-commit.txt
 
               echo "Build completed."
             '
 
-      - name: Compress vmlinux
-        run: |
-          sudo chown -R "$USER" out
-          sudo xz -T0 -9 out/vmlinux
-          sudo chmod 777 -R out
-
-      - name: Create GitHub Release
-        if: github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: syzbot-7b8aef8b
-          name: syzbot Linux 4.17.0-rc3
-          files: |
-            out/bzImage
+          name: syzbot-7b8aef8b
+          path: out/bzImage.tar.gz
+
+
+      #- name: Create GitHub Release
+      #  if: github.event_name == 'push'
+      #  uses: softprops/action-gh-release@v2
+      #  with:
+      #    tag_name: syzbot-7b8aef8b
+      #    name: syzbot Linux 4.17.0-rc3
+      #    files: |
+      #      out/bzImage
             #out/vmlinux.xz
             #out/.config
             #out/syzbot.config
