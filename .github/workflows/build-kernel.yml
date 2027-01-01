@@ -111,6 +111,12 @@ jobs:
               ./scripts/config --enable FRAME_POINTER
               ./scripts/config --enable DEBUG_KERNEL
 
+              ./scripts/config --enable FUNCTION_TRACER
+              ./scripts/config --enable FUNCTION_GRAPH_TRACER
+              ./scripts/config --enable DYNAMIC_FTRACE
+              ./scripts/config --enable DEBUG_FS
+              ./scripts/config --enable TRACEPOINTS
+
               # Soft lockup detection
               ./scripts/config --enable LOCKUP_DETECTOR
               ./scripts/config --enable SOFTLOCKUP_DETECTOR
