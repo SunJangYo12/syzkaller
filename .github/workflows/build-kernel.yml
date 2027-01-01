@@ -96,7 +96,8 @@ jobs:
       - name: Compress vmlinux
         run: |
           sudo chown -R "$USER" out
-          xz -T0 -9 out/vmlinux
+          sudo xz -T0 -9 out/vmlinux
+          sudo chmod 777 -R out
 
       - name: Create GitHub Release
         if: github.event_name == 'push'
