@@ -63,6 +63,18 @@ jobs:
               wget -O .config \
                 "https://syzkaller.appspot.com/text?tag=KernelConfig&x=17b5ce8c97c53ca7"
 
+              scripts/config --enable PRINTK
+              scripts/config --enable PRINTK_TIME
+              scripts/config --enable EARLY_PRINTK
+              scripts/config --enable TTY
+              scripts/config --enable SERIAL_8250
+              scripts/config --enable SERIAL_8250_CONSOLE
+              scripts/config --enable SERIAL_CORE_CONSOLE
+              scripts/config --enable MAGIC_SYSRQ
+              scripts/config --enable BUG
+              scripts/config --enable DEBUG_BUGVERBOSE
+              scripts/config --enable STACKTRACE
+              scripts/config --enable DEBUG_STACKOVERFLOW
               ./scripts/config --enable BLK_DEV_INITRD
               ./scripts/config --set-str CONFIG_CMDLINE \
                 "console=ttyS0 nr_cpus=1 panic=-1"
