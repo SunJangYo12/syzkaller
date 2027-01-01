@@ -63,23 +63,13 @@ jobs:
               wget -O .config \
                 "https://syzkaller.appspot.com/text?tag=KernelConfig&x=17b5ce8c97c53ca7"
 
-              cp .config syzbot.config
-
-              echo "Original config:"
-              grep -E \
-                "CONFIG_(X86_64|KASAN|KCOV|KCOV_ENABLE_COMPARISONS|DEBUG_INFO|FRAME_POINTER|TUN|TAP|VIRTIO_NET)=" \
-                .config
+              ./scripts/config --enable BLK_DEV_INITRD
+              ./scripts/config --set-str CONFIG_CMDLINE \
+                "console=ttyS0 nr_cpus=1 panic=-1"
 
               # Resolve Kconfig dependencies without manually
               # enabling or disabling additional options.
               make olddefconfig
-
-              # Record any changes introduced by olddefconfig
-              scripts/diffconfig syzbot.config .config \
-                > ../out/config.diff || true
-
-              cp .config ../out/.config
-              cp syzbot.config ../out/syzbot.config
 
               # Build kernel and modules
               make -j4
@@ -107,8 +97,8 @@ jobs:
           name: syzbot Linux 4.17.0-rc3
           files: |
             out/bzImage
-            out/vmlinux.xz
-            out/.config
-            out/syzbot.config
-            out/config.diff
-            out/kernel-commit.txt
+            #out/vmlinux.xz
+            #out/.config
+            #out/syzbot.config
+            #out/config.diff
+            #out/kernel-commit.txt
