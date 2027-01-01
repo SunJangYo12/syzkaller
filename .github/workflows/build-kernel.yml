@@ -1,3 +1,5 @@
+# reproduce bug ipv6 by xiary
+
 name: Build syzbot Linux 4.17.0-rc3
 
 on:
@@ -67,7 +69,7 @@ jobs:
 
               # Mengurangi overhead dan kompleksitas
               ./scripts/config --disable SMP
-              ./scripts/config --disable MODULES
+              #./scripts/config --disable MODULES
 
               # Networking
               ./scripts/config --enable TUN
@@ -75,9 +77,6 @@ jobs:
               ./scripts/config --enable INET
               ./scripts/config --enable IPV6
               ./scripts/config --enable UNIX
-
-              ./scripts/config --enable SOFTLOCKUP_DETECTOR
-              ./scripts/config --enable LOCKUP_DETECTOR
 
               # XFRM: target bug
               ./scripts/config --enable XFRM
