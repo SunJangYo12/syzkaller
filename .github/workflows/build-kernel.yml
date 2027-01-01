@@ -67,22 +67,31 @@ jobs:
 
               make defconfig
 
-              # Mengurangi overhead dan kompleksitas
+              # CPU
               ./scripts/config --disable SMP
-              #./scripts/config --disable MODULES
 
-              # Networking
-              ./scripts/config --enable TUN
+              # Networking core
               ./scripts/config --enable NET
               ./scripts/config --enable INET
               ./scripts/config --enable IPV6
               ./scripts/config --enable UNIX
 
+              # Virtual NIC QEMU
+              ./scripts/config --enable PCI
+              ./scripts/config --enable NETDEVICES
+              ./scripts/config --enable ETHERNET
+              ./scripts/config --enable VIRTIO
+              ./scripts/config --enable VIRTIO_PCI
+              ./scripts/config --enable VIRTIO_NET
+
+              # TUN/TAP
+              ./scripts/config --enable TUN
+
               # XFRM: target bug
               ./scripts/config --enable XFRM
               ./scripts/config --enable XFRM_USER
 
-              # Netfilter: opsional untuk eksperimen lanjutan
+              # Netfilter (opsional)
               ./scripts/config --enable NETFILTER
               ./scripts/config --enable NETFILTER_NETLINK
               ./scripts/config --enable NETFILTER_ADVANCED
@@ -90,22 +99,22 @@ jobs:
               # Initramfs
               ./scripts/config --enable BLK_DEV_INITRD
 
-              # Console dan crash debugging
+              # Console
               ./scripts/config --enable PRINTK
+              ./scripts/config --enable TTY
               ./scripts/config --enable SERIAL_8250
               ./scripts/config --enable SERIAL_8250_CONSOLE
-              #./scripts/config --enable DEBUG_KERNEL
-              #./scripts/config --enable DEBUG_INFO
-              #./scripts/config --enable FRAME_POINTER
+
+              # Debug symbols dan stack trace
               ./scripts/config --enable KALLSYMS
               ./scripts/config --enable KALLSYMS_ALL
+              ./scripts/config --enable FRAME_POINTER
+              ./scripts/config --enable DEBUG_KERNEL
 
-              # Deteksi soft lockup
+              # Soft lockup detection
               ./scripts/config --enable LOCKUP_DETECTOR
               ./scripts/config --enable SOFTLOCKUP_DETECTOR
 
-              # Resolve Kconfig dependencies without manually
-              # enabling or disabling additional options.
               make olddefconfig
 
               # Build kernel and modules
