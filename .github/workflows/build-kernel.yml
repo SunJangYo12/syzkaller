@@ -82,7 +82,7 @@ jobs:
               cp syzbot.config ../out/syzbot.config
 
               # Build kernel and modules
-              make -j2
+              make -j4
 
               # Collect artifacts
               cp arch/x86/boot/bzImage ../out/
